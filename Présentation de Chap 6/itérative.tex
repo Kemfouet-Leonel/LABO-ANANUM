@@ -1,0 +1,709 @@
+
+\documentclass {beamer}
+\usetheme{PaloAlto}
+\usepackage{multicol}
+\usepackage{tikz}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[Utf8]{inputenc}
+\usepackage{pifont}
+\usepackage{here}
+\usepackage{latexsym}
+\usepackage{colortbl}
+\usepackage{times}
+\usepackage{mathrsfs}
+\usepackage{dsfont}
+\usepackage{amsthm, amssymb,amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{color}
+\usepackage{multirow,enumerate}
+\usetikzlibrary{arrows}
+\usefonttheme{serif}
+\usepackage{times}
+\usetheme{Berkeley}
+\usecolortheme[named=teal]{structure}
+
+\usepackage{float}	
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[rightcaption]{sidecap}
+
+
+\setbeamertemplate{theorems}[numbered] \theoremstyle{plain}
+\newtheorem{leme}{Lemme}[section]
+\newtheorem{ppte}{Propri\'et\'e}[section]
+\newtheorem{définition}{Définition}[section]
+\newtheorem{prop}{Proposition}[section]
+\newtheorem{theore}{Th\'eor\`eme}[section]
+\newtheorem{coro}{Corollaire}[section]
+\newtheorem*{preuv}{Preuve}
+\newtheorem{rappel}{Rappels}[section]
+\newtheorem{rmq}{Remarque}[section]
+\newtheorem{notation}{Notation}[section]
+\newtheorem{exple}{Exemple}
+\newtheorem{theo}{th\'eor\`eme et d\'efinition}[section]
+\newtheorem{hypo}{Hypoth\`ese}[section]
+\newenvironment{prev}[1][Preuve]{\textbf{#1} }{\ \rule{0.5em}{0.5em}}
+\transboxin 
+\transboxout 
+\transglitter  
+\transsplitverticalin 
+\transsplitverticalout
+\transsplithorizontalin 
+\transsplithorizontalout 
+\transwipe 
+\setbeamertemplate{footline}{%
+	\mbox{\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex]{author in head/foot}
+			\hspace{.2cm}\textbf{KEMFOUET et YONKE}
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex]{title in head/foot}~~{\ \ \ \ Doctorants en Math\'ematiques, Université de Yaound\'e }
+			\hfill\insertframenumber/\inserttotalframenumber\hspace*{0.2cm}
+\end{beamercolorbox}}}
+\setbeamercovered{transparent}
+\title[R\'{E}SOLUTION DES SYST\`{E}MES LIN\'{E}AIRES AUX MATRICES CREUSES ]{\huge{\scshape R\'{E}SOLUTION DES SYST\`{E}MES LIN\'{E}AIRES AUX MATRICES CREUSES}}
+\author[]{$\text{ }$\\[0.2cm]\textbf{Par}\\ 
+	\emph{\textbf{KEMFOUET et YONKE}}}
+\logo{\includegraphics[width=1.17cm]{logo}}
+\newtheorem{defin}{D\'efinition}[section]
+\begin{document}
+	\transsplitverticalin[duration=1,direction=100] \transboxin<1>
+	\footnotesize
+	\frame{\titlepage}
+
+
+
+\begin{frame}{Plan de l'exposé}
+\transsplithorizontalin[duration=1,direction=100] \transboxout<0.1>
+\transglitter<0.1>
+\tableofcontents
+\end{frame}   
+
+\section{Les Méthodes itératives}
+
+\begin{frame}{Méthodes itératives de bases}
+Partant du système linéaire 
+\begin{equation}
+Ax=b
+\end{equation}
+On construit un problème fixe équivalent à 
+\begin{equation}
+x = B x + C
+\end{equation}
+Où $B \in \mathbb{R}^{n \times n}$ et $C \in \mathbb{R}^n$ sont à déterminer. \\
+On obtient alors la méthode itérative suivante pour la résolution du système linéaire 
+\begin{equation}
+\begin{cases}
+x^{(0)} \in \mathbb{R}^n \\
+x^{(k+1)} = B x^{(k)} + C
+\end{cases}
+\end{equation} 
+
+La matrice \textbf{B} est appelée \textbf{matrice de la méthode itérative (5)}. \\
+
+
+\end{frame} 
+
+\begin{frame}{Méthodes itératives de bases}  
+\begin{block}{Définition}
+$\bullet$ \textbf{L'erreur d'ordre k} de la méthode est définie par 
+\begin{equation}
+e^{(k)} = x^{*} - x^{(k)}
+\end{equation}
+Où $x^{*}$ est la solution exacte de (3). \\
+$\bullet$ \textbf{Le résidu à l'étape k} est donné par 
+\begin{equation}
+r^{(k)} = b - Ax^{(k)}
+\end{equation}
+$\bullet$  La méthode sera dite \textbf{convergente} si et seulement si 
+\begin{equation}
+\displaystyle \lim_{k \longrightarrow +\infty} e^{(k)} = 0
+\end{equation}    
+\end{block} 
+
+\begin{block}{Théorème(CNS de convergence de la méthode)}
+La méthode converge ssi $\rho(B) < 1$
+\end{block}
+
+\begin{block}{Corollaire (CS de convergence de la méthode)}
+S'il existe une norme matricielle induite $\lVert . \lVert $ telle que $\lVert B \lVert < 1$, alors la méthode converge.
+\end{block}
+\end{frame}
+
+\begin{frame}{Méthodes itératives de bases}
+\begin{block}{Principe et une méthode de construction de la matrice $B$}
+L'idée de ces méthodes est basée sur la décomposition de la matrice carrée  $A$ de taille $n \times n$ du système linéaire:
+\begin{equation}
+A = M - K
+\end{equation}
+Où $M$ est une matrice inversible. \\
+On obtient alors la méthode itérative du point fixe suivante :
+\begin{equation}
+\begin{cases}
+x^{(0)} \in \mathbb{R}^n \\
+x^{(k+1)} = B x^{(k)} + C
+\end{cases}
+\end{equation}
+Où  \begin{equation}
+B=M^{-1}K \;\ \mbox{et} \;\ C=M^{-1}b.
+\end{equation}  $B$ étant la matrice de la méthode. \\
+L'erreur de la méthode à l'étape $k$ vérifie
+\begin{equation}
+e^{(k)} = B^{k}e^{(0)}
+\end{equation}  
+\end{block}
+\end{frame}
+
+\begin{frame}{Algorithme}
+\begin{block}{Algorithme pour les méthodes itératives de bases}
+\begin{enumerate}
+\item $x^{(0)}$ donnée \\
+\item  Pour $k=0, 1, 2$ ... jusqu'à convergence faire \\
+\item \hspace{3cm} $x^{(k+1)} = M^{-1}K x^{(k)} + M^{-1} b$ \\
+\item fin pour
+\end{enumerate}
+\end{block}
+\end{frame}
+
+% \begin{frame}{Méthode itérative de Richardson standard}
+%   On pose $M = I$ alors $K = I - A$ \\
+%   La méthode itérative de Richardson est la suivante :
+%    \begin{equation}
+%      \begin{cases}
+%        x^{(0)} \in \mathbb{R}^n \\
+%        x^{(k+1)} =  x^{(k)} + r^{(k)}
+%      \end{cases}
+%    \end{equation}
+%    \begin{block}{}
+%    	La matrice de convergence de la méthode est 
+%    	\begin{equation}
+%    		B_R = I - A
+%    	\end{equation}
+%    	Soient $\lambda_{B_R}$ une valeur propre de $B_R$ et $\lambda_A$ une valeur propre de A. On a
+%    	\begin{equation}
+%    		\lambda_{B_R} = 1 - \lambda_A
+%    	\end{equation}
+%     \end{block}
+% 	
+%    \begin{block}{Résultat de Convergence}
+%      	La méthode converge si et seulement si $\rho_{B_R} < 1$. De plus si $ Sp(A) \in \mathbb{R}$ alors \begin{equation}
+%      		0 < \lambda_A < 2 , \;\ \forall \lambda_A \in Sp(A)
+%      	\end{equation} 
+%    \end{block}
+% \end{frame}
+
+\begin{frame}{Méthode itérative de Richardson généralisée}
+On pose $M = \frac{1}{\alpha} I$  et $K = M-A$ avec $\alpha >0$.
+
+La méthode itérative de Richardson généralisée est la suivante : 
+\begin{equation}
+\begin{cases}
+x^{(0)} \in \mathbb{R}^n  \\
+x^{(k+1)} = x^{(k)} + \alpha r^{(k)} \;\;\ (\alpha \neq 0)
+\end{cases}
+\end{equation}
+
+\begin{block}{}
+La matrice de la méthode est donnée par 
+\begin{equation}
+B_{RG} = I - \alpha A
+\end{equation}
+\end{block}
+
+\begin{block}{Résultat de Convergence}
+Soit $\lambda \in Sp(A)$. La méthode converge si et seulement si 
+\begin{equation}
+0 < \lambda < \frac{2}{\alpha} \;\ \mbox{pour} \;\ \alpha > 0
+\end{equation}  
+\end{block}
+
+\end{frame}
+
+\subsection{La méthode de Jacobi}
+
+\begin{frame}{Méthode de Jacobi}
+\begin{block}{Principe de la méthode}
+On suppose que tous les termes de la diagonale de $A=(a_{ij})_{1\leq i,j \leq n}$ sont non nuls (dans le cas contraire, on pourra effecteur une permutation des lignes du système). On pose $M = D$ et $K = L+U$ alors
+$A = M-K$ avec 
+\begin{equation}
+D=(d_{ij})_{1\leq i,j\leq n} \;\ \mbox{avec} \;\ d_{ij} = \begin{cases}
+   a_{ii} \;\ \mbox{si} \;\ i=j  \\
+   0 \;\ \mbox{sinon}
+\end{cases}
+\end{equation}
+est la partie diagonale de $A$. 
+\begin{equation}
+L=(l_{ij})_{1\leq i,j \leq n} \;\ \mbox{avec} \;\ l_{ij} = \begin{cases}
+-a_{ij} \;\ \mbox{si} \;\ i > j \\
+0, sinon
+\end{cases}
+\end{equation}
+es l'opposée de la partie inf-triangulaire stricte de $A$ 
+\begin{equation}
+U=(u_{ij})_{1\leq i,j \leq n} \;\ \mbox{avec} \;\ u_{ij} = \begin{cases}
+-a_{ij} \;\ \mbox{si} \;\ i < j \\
+0, sinon
+\end{cases}
+\end{equation}
+est l'opposée de la partie Sup-triangulaire supérieure stricte de $A$
+\end{block}
+\end{frame} 	 
+
+\begin{frame}{Méthode de Jacobi} 
+\begin{block}{Méthode de Jacobi}
+La méthode de Jacobi pour la résolution du système linéaire $Ax=b$ est la suivante :
+\begin{equation}
+\begin{cases}
+x^{(0)} \in \mathbb{R}^n \\
+x^{(k+1)} = D^{-1}(L+U)x^{(k)} + D^{-1}b
+\end{cases}
+\end{equation}
+La matrice de la méthode est 
+\begin{equation}
+B_{J} = D^{-1}(L+U)
+\end{equation}
+\end{block}
+
+\begin{block}{Théorème de convergence de la méthode}
+La méthode de Jacobi converge si $A$ est strictement diagonalement dominant.
+ie \begin{equation}
+| A_{ii} | > \displaystyle \sum_{j=1, j \neq i}^{n} | A_{ij} |, \;\ \forall i = 1,2,...,n
+\end{equation}
+\end{block} 
+\end{frame}
+
+%\begin{frame}{Méthode de Jacobi}
+%	\begin{block}{Code Matlab}
+%		Nous considérons la matrice 
+%		\begin{equation}
+%			A = \begin{bmatrix}
+%			4 & 1 & 0   \\
+%			-2 & -5 & 1  \\
+%			6 & 0 & -7  	 
+%			\end{bmatrix}
+%		\end{equation}
+%		A est diagonalement dominant
+%	\end{block}
+%\end{frame}
+
+\subsection{La méthode de Gauss-Seidel}
+
+\begin{frame}{Méthode de Gauss-Seidel}
+\begin{block}{}
+On pose $M = D-L$ \;\ et \;\ $K = U$. On a \begin{equation}
+A = M - K
+\end{equation} et on déduit la méthode de Gauss-Seidel suivante :
+\begin{equation}
+\begin{cases}
+x^{(0)} \in \mathbb{R}^n \\
+x^{(k+1)} = (D-L)^{-1}U x^{(k)} + (D-L)^{-1}b
+\end{cases}
+\end{equation}
+La matrice de la méthode est 
+\begin{equation}
+B_{GS} = (D-L)^{-1}U
+\end{equation}
+\end{block}
+\begin{block}{Théorème de Convergence}
+La méthode de Gauss-Seidel converge si la matrice $A$ est symétrique, définie positive.
+\end{block}
+\end{frame}
+
+\subsection{Méthode de projection}
+
+\begin{frame}{Méthode de projection}
+Les méthodes itératives de base sont faciles à mettre en \oe uvre, mais leur convergence est généralement lente. Ceci nous conduit au développement de méthodes itératives dont la convergence est plus rapide. 
+
+Les méthodes de projection partent du constat que pour résoudre l'équation linéaire $Ax = b$, il suffit que le résidu $r = b-Ax$ soit minimal et orthogonal à un sous-espace de $\mathbb{R}^n$. Dans la méthode des éléments finis le résidu est orthogonal à l'espace d'approximation $V_h$
+
+Nous supposons que la solution approchée $\tilde{x}$ de l'équation linéaire $Ax = b$ est tel que 
+\begin{equation}
+\begin{cases}
+\tilde{x} \in K   \\
+r = b-A\tilde{x} \perp L
+\end{cases}
+\end{equation}
+
+Où $K$ et $L$ sont deux sous-espaces de dimension m de $\mathbb{R}^n$. Ainsi 
+\begin{equation}
+w^T r = w^T (b-A \tilde{x}) = 0  \;\;\ \forall w \in L
+\end{equation}
+\end{frame}
+
+\begin{frame}{Principe}
+Ainsi pour $x_0$ donné, notre problème devient :
+\begin{equation}
+\begin{cases}
+\mbox{Trouver} \;\ \tilde{x} \in K  \\
+\tilde{x} = x_0 + d  \;\;\ (d \in K)  \\
+b-A\tilde{x} = r_0 - Ad \perp L 
+\end{cases}
+\end{equation}
+Nous considérons par $V = [v_1, v_2, ..., v_m]$ et $W =[w_1, w_2, ... , w_m]$ les bases respectives pour $K$ et $L$. \\
+La solution approchée peut s'écrire 
+\begin{equation}
+\tilde{x} = x_0 + d = x_0 + Vy
+\end{equation}
+Et la condition d'orthogonalité est 
+\begin{equation}
+W^T A Vy = W^T r_0
+\end{equation}
+En supposant que la matrice $W^T A V$ soit inversible, on obtient
+\begin{equation}
+\tilde{x} = x_0 + V(W^T A V)^{-1} W^T r_0
+\end{equation}
+La matrice $W^T A V$ est inversible dans deux cas de figures : \\
+$\bullet$ Si $A$ est symétrique définie positive et $L = K$ \\
+$\bullet$ Si $A$ est non singulière et $L = AK$
+\end{frame}
+
+\begin{frame}{Méthode de projection unidimensionnelle}
+On considère ici $K = <v>$ et $L=<w>$, alors
+
+\begin{equation}
+\tilde{x} = x_0 + \alpha v
+\end{equation} 
+
+Donc
+\begin{equation}
+\alpha = \frac{w^T r_0 }{w^T A v}
+\end{equation}
+De plus lorsque $L=K$, alors les vecteurs $v, w, r^{(k)}$ appartiennent au même espace et en particulier pour $v=w=r^{(k)}$, on obtient la méthode itérative 
+
+\begin{equation}
+\begin{cases}
+x^{(0)} \in K \\
+x^{(k+1)} = x^{(k)} + \alpha^{(k)} r^{(k)}  \;\;\ \mbox{avec} \;\;\  \alpha^{(k)} = \frac{ (r^{(k)})^T r^{(k)} }{ (r^{(k)})^T A r^{(k)}}
+\end{cases}
+\end{equation}
+\end{frame}
+
+\begin{frame}{Algorithme de résolution}
+Cette algorithme ne s'applique que dans le cas où $L=K$ et $A$ est symétrique définie positive.
+\begin{block}{Algorithme (Steepest descent)}
+\begin{enumerate}
+\item Entrée $x^{(0)}$ \\
+\item Pour k = 0,1, ... jusqu'à convergence faire \\
+\item \hspace{1cm} $r^{(k)} = b - A x^{(k)}$ \\
+\item \hspace{1cm} $\alpha^{(k)} = \frac{ (r^{(k)})^T r^{(k)} }{ (r^{(k)})^T A r^{(k)}}$ \\
+\item \hspace{1cm} $x^{(k+1)} = x^{(k)} + \alpha^{(k)} r^{(k)} $ \\
+\item fin pour
+\end{enumerate}
+\end{block}
+\pause
+\begin{block}{Inconvénient}
+Les méthodes de projection unidimensionnelle sont simples, mais généralement peu efficaces.
+\end{block}
+\end{frame}
+
+
+
+
+\subsection{Les méthodes de Krylov}
+
+\begin{frame}{Espaces de Krylov}
+\begin{block}{Définition}
+L'espace de Krylov associé à une matrice $A$ et vecteur $b$ est défini par 
+\begin{align*}
+K_m(A, v) &= eng\{b, Ab, A^2b, ..., A^{m-1}b \} \\
+&= eng\{ S_{m-1}(A)b , \;\ \mbox{où} \;\ S_{m-1} \;\ \mbox{est un polynôme de dégré au plus m-1 } \}.
+\end{align*} 	
+\end{block}
+
+\begin{block}{Méthode itérative}
+La méthode itérative associée aux espaces de Krylov $K_{k+1}(A, r_0)$ est donnée par 
+\begin{equation}
+%	\begin{cases}
+x_{k+1} \in x_{k} + K_{k+1}(A, r_{0}) \;\ \mbox{avec} \;\ r_{0} = b - Ax_{0}
+%	\end{cases}
+\end{equation}
+\end{block}
+
+\begin{block}{Avantage}
+La solution du système linéaire $Ax=b$ dans l'espace $K_m(A,b)$ dépend des vecteurs $b, Ab, A^2b, ... , A^{m-1}b$
+\end{block}
+\end{frame}
+
+\subsubsection{Procédé d'Arnoldi}
+
+\begin{frame}{ Procédé Orthogonalisation d'Arnoldi}
+\begin{block}{Principe}
+Le but est de construire une base orthonormale du sous-espace de Krylov $K_m(A,v)$. Cette base sera utilisée pour résoudre les problèmes de moindres carrés. 
+Le procédé d'Arnoldi est un procédé d'orthogonalisation analogue à Gram-Schmidt mais qui est adapté à la structure particulière des sous-espaces de Krylov.
+\end{block}
+
+\begin{block}{Procédé orthogonalisation d'Arnoldi}
+\begin{equation}
+\begin{cases}
+q_1 = v / \lVert v \lVert    \\
+z_{j+1} = Aq_j - \displaystyle \sum_{i=1}^{j} (Aq_j, q_i)q_i  \\
+q_{j+1} = z / \lVert z \lVert
+\end{cases}
+\end{equation}
+\end{block}
+On pose  $$ Q_m = \Big[ q_1 \;\ q_2  \cdot \cdot \cdot q_m  \Big] $$
+\end{frame}
+
+\begin{frame}{Matrice Hessenberg supérieure}
+La matrice Hessenberg supérieure est définie par:
+\begin{equation}
+\bar{H}_m = (h_{ij}) \;\ \mbox{avec} \;\ h_{ij} = 
+\begin{cases}
+(Aq_j, q_i) \;\ i \leq j   \\
+\lVert z_{j+1} \lVert  \;\  i = j+1
+\end{cases}
+\end{equation}
+
+est de la forme 
+\begin{equation*}
+\bar{H}_m = \begin{bmatrix}
+H_{11} & H_{12} & H_{13} & H_{14} &  \cdots & H_{1m}  \\
+H_{21} & H_{22} & H_{23} & H_{24} & \cdots & H_{2m} \\
+0 & H_{32} & H_{33} & H_{34}  & \quad & H_{3m}  \\
+0 & 0 & H_{43} & \quad & & H_{4m} \\
+\vdots &  &                      \\
+0 & 0 & \cdots & 0 & H_{m+1 m-1} & H_{m+1 m} 	 
+\end{bmatrix}
+\end{equation*}
+La sous matrice carrée formée des $m$ premières lignes sera notée par $H_m$. 
+\end{frame}
+
+\begin{frame}{Procédé Orthogonalisation d'Arnoldi}
+\begin{block}{Algorithme}
+\begin{enumerate}
+\item On pose $q_1 = v / \lVert v \lVert$
+\item  for j = 1,2, ... , m faire
+\item \hspace{0.5cm} Calculer $ z = A q_j $
+\item \hspace{0.5cm} for i = 1,2 ..., j faire
+\item \hspace{0.8cm} $ H_{ij} = q_i^T z $
+\item \hspace{0.8cm} $ z = z - H_{ij} q_i $
+\item \hspace{0.5cm} fin pour
+\item \hspace{0.8cm} $ H_{j+1 j} = \lVert z \lVert $
+\item \hspace{0.8cm} si $H_{j+1 j} = 0$ alors
+\item \hspace{0.8cm} break 
+\item \hspace{0.8cm} fin si 
+\item \hspace{0.7cm} $ q_{j+1} = z / H_{j+1 j} $
+\item  fin pour  
+
+\end{enumerate}
+\end{block}
+\end{frame}
+
+\begin{frame}{Procédé Orthogonalisation d'Arnoldi}
+L'intérêt de ces matrices proviennent du fait qu'elles permettent une écriture matricielle du procédé d'Arnoldi.  
+
+\begin{align*}
+AQ_m &= Q_{m+1} \bar{H}_m \\
+&= Q_m H_m + H_{m+1} e_m q_{m+1}^T
+\end{align*}
+Où $e_m$ est le m-ième vecteur de la base canonique de $\mathbb{R}^n$  \\
+Puisque les colonnes de la matrices $Q_m$ sont orthogonales, nous avons
+\begin{equation}
+Q_m^T A Q_m = H_m
+\end{equation} 
+\end{frame}
+
+\subsubsection{Méthode d'orthogonalisation complète}
+\begin{frame}{Principe}
+Nous considérons dans cette section que la matrice $A$ est symétrique définie positive. Soit $x_0$ un vecteur donné, nous voulons résoudre le système linéaire $ A x = b$. Pour celà nous considérons la méthode de projection ci-dessus avec des espaces $L$ et $K$ définie comme suit $ L = K = K_m(A, r_0) $ où $r_0$ est le résidu initial. Nous considérons la matrice $Q_m$ obtenu du procédé d'orthogonalisation d'Arnoldi, avec $q_1 = r_0 / \lVert r_0 \lVert$. En considérant $V = W = Q_m$ dans (26) et (27) on obtient 
+\begin{equation}
+V^T A W = Q_m^T A Q_m = H_m
+\end{equation} 
+où $H_m$ est la matrix Hessenberg de taille $m \times m$. Posons $\beta = \lVert r_0 \lVert$ et $e_1 = [1, 0, ... , 0]^T$ un vecteur de taille $m \times 1$.
+\begin{equation}
+W^T r_0 = Q_m^T(\beta q_1) = \beta e_1
+\end{equation}
+Alors la relation (27) devient 
+\begin{equation}
+H_m y_m = \beta e_1
+\end{equation}
+Ainsi la solution approximative $x_m$ donné en (28) devient
+\begin{equation}
+x_m = x_0 + Q_m y_m = x_0 + Q_m H_m^{-1} \beta e_1
+\end{equation} 
+\end{frame}
+
+\begin{frame}{Méthode d'orthogonalisation complète}
+\begin{block}{Algorithme FOM}
+\begin{enumerate}
+\item $x_0$ connue \\
+\item Pour m = 1, 2, ..., jusqu'à convergence faire \\
+\item  \hspace{1cm} $\beta = \lVert r_0 \lVert$ \\
+\item  \hspace{1cm} Calculer $Q_m$ et $H_m$ par le procédé d'orthogonalisation d'Arnoldi \\
+\item \hspace{1cm} Résoudre $H_m y_m = \beta e_1$ \\
+\item \hspace{1cm} Résoudre $x_m = x_0 + Q_m y_m$ \\
+\item fin pour
+\end{enumerate}
+\end{block}
+\pause
+\begin{block}{Inconvénient}
+La méthode FOM nécessite le calcul des vecteurs $q_j \;\ j = 1;...;m$ pour la détermination de la solution et après n itération le coût de stockage est $n \times m$ qui est assez coûteux.
+\end{block}
+\end{frame}
+
+ \subsubsection{Méthode du Gradient Conjugué}
+\begin{frame}{Méthode du Gradient Conjugué}
+\begin{block}{Définition}
+Sur les espaces de Krylov $K_{k+1}(A,r_0)$ la méthode itérative associée est définie par \begin{equation}
+x_{k+1} \in x_k + K_{k+1}(A, r_0)
+\end{equation} 
+C'est à dire qu'il existe $\alpha_k \in \mathbb{R}$ et $p_k \in K_{k+1}(A, r_0)$ tels que 
+\begin{equation}
+x_{k+1} = x_k + \alpha_k p_k 
+\end{equation}
+où le vecteur $p_k$ est appelé direction de la descente.
+\end{block}
+\end{frame}  
+
+\begin{frame}{Méthode du Gradient Conjugué} 
+\begin{block}{Théorème}
+Tant que les résidus $r_k$ sont non nuls, la méthode GC vérifie 
+\begin{equation}
+\begin{cases}
+x_{k+1} = x_k + \alpha_k p_k  \\
+r_{k+1} = r_{k} - \alpha_k A p_k \\
+eng\{r_0, r_1, ... , r_k \} = eng\{p_0, p_1, ..., p_k\} = K_{k+1}(A,r_0) \\
+r_k^T r_j = 0 \;\ j \neq k \\
+p_k^T A p_j = 0 \;\ j \neq k 
+\end{cases}
+\end{equation}
+et les vecteurs de descente peuvent être choisis pour vérifier la récurrence (à une constante près) 
+\begin{equation}
+p_1 = r_0, \;\ p_{k+1} = r_{k} + \beta_{k+1} p_k
+\end{equation}
+
+\end{block}
+\end{frame}
+
+\begin{frame}{Méthode du Gradient Conjugué}
+\begin{block}{Algorithme GC}
+\begin{enumerate}
+\item $x_{0}$ donné  \\
+\item $r_{0} = b - Ax_{0}$ et $p_{1} = r_{0}$ \\
+\item Pour $m$ = 1, 2, 3, ..., jusqu'à convergence faire \\
+\item \hspace{1cm} $t_{m} = Ap_{m}$ \\
+\item \hspace{1cm} $\alpha_{m} = (r_{m-1})^T r_{m-1} / (p_{m})^T p_{m}$  \\
+\item \hspace{1cm} $x_{m} = x_{m-1} + \alpha_{m} p_{m}$ \\
+\item \hspace{1cm} $r_{m} = r_{m-1} - \alpha_{m} t_{m}$ \\
+\item \hspace{1cm} $\beta_{m+1} = (r_{m})^T r_{m} / (r_{m-1}) ^T r_{m-1} $ \\
+\item \hspace{1cm} $p_{m+1} = r_{m} + \beta_{m+1} p_{m}$ \\
+\item  fin pour
+\end{enumerate}
+\end{block}  
+\begin{block}{Avantage}
+Cette algorithme est peu coûteux en termes de complexité de temps de calcul et d'exigence en matière de mémoire.
+\end{block}
+\end{frame}
+
+\subsubsection{Méthode GMRES}
+
+\begin{frame}{Méthode GMRES}
+La méthode des gradients conjugués ne fonctionnent que pour des systèmes linéaires avec $A$ SDP. Nous allons donc étudier une autre méthode appropriée aux espaces de Krylov pour des matrices non SDP.
+
+La méthode du minimum résiduel généralisé (GMRES) est une méthode de projection basé sur le choix convenable des espaces $K$ et $L$. Dans cette section, nous considérons $K = K_m(A; r_0)$ et $L = A K_m(A; r_0)$. Ce choix des espaces $K$ et $L$ implique que la solution approximative $x_m$ minimise la norme du résidu $ \lVert r_m \lVert $ avec $x_m = x_0 + K_m(A; r_0) $ . Ainsi
+\begin{equation}
+x_m = x_0 + Q_m y
+\end{equation}
+On définit la fonctionnelle 
+\begin{equation}
+J(y) = \lVert b - Ax_m \lVert^2 = \lVert \beta e_1 - \bar{H}_m y \lVert^2
+\end{equation}
+Alors la solution approchée $x_m$ est un vecteur de taille $n \times 1$ définie par
+\begin{equation}
+x_m = x_0 + Q_m y_m
+\end{equation} 
+Où le vecteur $y_m$ minimise la fonctionnelle $J(y)$ 
+\end{frame}
+
+\begin{frame}{Méthode du résidu minimal généralisée}
+\begin{block}{Algorithme de GMRES}
+\begin{enumerate}
+\item Calculer $r_0 = b-Ax_0$ et $q_1 = r_0 / \lVert r_0 \lVert$  \\
+\item for m = 1;2;...;jusqu'à convergence  faire \\
+\item \hspace{0.5cm} Calculer $Q_m$ par le procédé d'Arnoldi  \\
+\item \hspace{0.5cm} Calculer $y_m$ qui minimise $J(y) = \lVert \beta e_1 - \bar{H}_m y \lVert$  \\
+\item \hspace{0.5cm} Déterminer $x_m = x_0 + Q_m y_m$  \\
+\item fin pour
+\end{enumerate}
+\end{block}
+
+ \subsubsection{Autres méthodes de Krylov}
+\begin{block}{Autres méthodes de Krylov}
+	Il existe d'autres méthodes sur les espaces de Krylov notamment 
+	\begin{enumerate}
+		\item \textbf{la méthode du gradient conjugué sur les équations normales (CGNE)} qui résout le système linéaire $ A^TA x = A^T b$ en utilisant la méthodes des gradients conjugués (lorsque A est inversible mais non SDP)
+		
+		\item \textbf{La méthode du gradient bi-conjugué (BiCG)} qui découle du choix de l'espace test $L = K_m(A^T;.)$
+	\end{enumerate}
+\end{block}
+\end{frame}
+
+
+\section{Préconditionnement}
+	
+\begin{frame}{Préconditionnement}
+\begin{block}{L'idée générale}
+	Comme nous l'avons vu, le taux de convergence de nombreuses méthodes itératives dépend du spectre de la matrice du système. Ainsi, pour accélérer ce taux, il est préférable de transformer le système $Ax=b$ en un système ayant de meilleurs propriétés spectrales et qui peu être résolu avec un plus petit nombre itérations. Ceci est généralement réalisé par ce qu'on appelle \textbf{le préconditionnement}.  
+\end{block}
+	
+	\begin{block}{Définition}
+		\textbf{Un préconditionnement} de A est une matrice $M$ qui se rapproche de $A$ dans un certains sens mais qui est plus facile à construire et à inverser. 
+	\end{block}
+   Ainsi $A x = b$ est équivalente à $M^{-1} A x = M^{-1} b$, mais la matrice $M^{-1} A$ peut être meilleure du point de vue numérique (par exemple un rayon spectral plus petit).
+   \begin{block}{Remarque}
+   	  $M$ est un \textbf{bon préconditionneur} si $M^{-1} A$ est approximativement égale à l'identité $I$.
+   \end{block}
+\end{frame}	
+	
+\begin{frame}{Préconditionnement}
+   Il existe deux types de préconditionneurs pour les applications en éléments finis. \\
+   $\bullet$ \textbf{Les préconditionneurs spécifiques au problème} qui sont construites sur la base des informations de l'équation différentielle. \\
+   
+   $\bullet$ \textbf{Les préconditionneurs à boîte noire} qui n'ont besoin que de matrice $A$ en entrée pour leur construction. Comme exemple de tels préconditionneurs nous avons le \textbf{préconditionneur de Jacobi "M=diag(A)"} qui est assez simple dans la mise en \oe uvre mais inéfficace sur le problème réél et le \textbf{préconditionneur LU incomplet}.
+   
+\end{frame}
+
+ \subsection{Factorisation incomplète}
+    
+    
+\section{Two Grid}
+
+\begin{frame}{Two Grid}
+\begin{block}{}
+Soit $V_h$ l'espace d'approximation de la MEF d'un maillage fine $\mathcal{K}_h$ et $V_H\subset V_h$ l'espace d'approximation de la MEF d'un maillage moins fine $\mathcal{K}_H$.\\
+Supposons que $\mathcal{K}_h$ est obtenu après un nombre finie de raffinement de $\mathcal{K}_H$, soit \begin{align*}
+P_{h,H} : & V_H\longrightarrow V_h\\
+& v_H \longmapsto v_h
+\end{align*} 
+la fonction d'interpolation qui permets de transférer les informations d'un maillage a un autre. Pour une valeur nodal $\xi_H$ de $v_H$, on a $\xi_h=P_{h,H}\xi_H$. De même, on définie la restriction:
+\begin{equation*}
+R_{H,h} :  V_h\longrightarrow V_H \quad \text{ tel que}\quad R_{H,h}=P_{h,H}^T.
+\end{equation*}
+Soit $A_h$ et $b_h$ la matrice de ridigité et le vecteur du second membre pour le maillage plus fine et $A_H$ la matrice de ridigité du maillage moins fine, on a l'algorithme suivant:
+\end{block}
+\end{frame}
+
+\begin{frame}{Algorithme Two Grid}
+\begin{block}{}
+\begin{enumerate}
+\item $u_h^{(0)} \in V_h$ pour valeurs nodale $\xi_h^{(0)}$ donné
+\item pour $K=0,1,\cdots,$ convergence
+\item calculer $\xi_h^{(k)}$ en utilisant $m$ itérations de Richardson sur le système linéaire $A_h\xi_h=b_h$.
+\item Calculer le résiduel $r_h^{(k)}=b_h-A_h\xi_h^{(k)}$ 
+\item Faire la restriction du résiduel au maillage moins fine, $r_H^{(k)}=R_{H,h}r_h^{(k)}$
+\item Résoudre le système linéaire $A_H\delta_H^{(k)}=r_H^{(k)}$ pour corriger l'erreur $e_H^{(k)}\in V_H$.
+\item $\delta_h^{(k)}=P_{h,H}\delta_H^{(k)}$ prolongement de la correction sur le maillage plus fine.
+\item Actualiser la solution $\xi_h^{(k+1)}=\xi_h^{(k)}+\delta_h^{(k)}$.
+\item fin pour.
+\end{enumerate}
+\end{block}
+\end{frame}
+
+
+\begin{frame}
+\frametitle{\hspace{5cm}\Large{FIN !!!}}
+\begin{center}
+{\Huge {\textbf{\color{teal}Merci pour votre aimable attention}}}
+\end{center}
+\end{frame}
+\end{document}

@@ -1,0 +1,911 @@
+\documentclass{beamer}
+\usetheme{Warsaw}%\usetheme{Berkeley}
+\usecolortheme[named=teal]{structure}
+\usepackage{multicol}
+\usepackage{tikz}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[Utf8]{inputenc}%\usepackage{pifont}
+\usepackage{here}
+\usepackage{latexsym}
+\usepackage{colortbl}
+\usepackage{times}
+\usepackage{amsthm, amssymb,amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{color}
+\usepackage{multirow,enumerate}
+\usepackage{hyperref}
+\usetikzlibrary{arrows}
+\usepackage[charter]{mathdesign}
+%\usepackage{lmodern}
+\usefonttheme{serif}
+\usepackage{times}
+\usepackage{lettrine,oldgerm,yfonts}
+\usepackage{calligra}
+\usepackage{float}	
+\usepackage{caption}
+\usepackage{subcaption}
+
+\setbeamertemplate{theorems}[numbered] \theoremstyle{plain}
+\newtheorem{définition}{Définition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theoreme}{Th\'eor\`eme}
+\newtheorem{corollaire}{Corollaire}
+\newtheorem{rappel}{Rappels}
+\newtheorem{remarque}{Remarque}
+\newtheorem{notation}{Notation}
+\newtheorem{note1}{Note}
+\newtheorem{imple}{Codes MATLAB}
+\newtheorem{hypothese}{Hypoth\`ese}
+\newtheorem{hypotheses}{Hypoth\`eses}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{%
+	\mbox{\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex]{author in head/foot}
+			\hspace{.2cm}\textbf{TATSA YOMEI Josselin \& WEMBE KAYO Eltsine T.}
+		\end{beamercolorbox}%
+		\begin{beamercolorbox}[wd=.5\paperwidth,ht=2.5ex,dp=1.125ex]{title in head/foot}~~{\ \ \ \ PROBLÈMES DÉPENDANT DU TEMPS}
+			\hfill\insertframenumber/\inserttotalframenumber\hspace*{0.2cm}
+\end{beamercolorbox}}}
+\setbeamercovered{transparent} % pour masquer les slides suivants
+\title[PROBLÈMES DÉPENDANT DU TEMPS]{\LARGE{\scshape Implémentation des méthodes combinées des éléments finis et différences finies pour la résolution des problèmes dépendant du temps}}
+\author[]{Par \vspace{0.1cm}  \\ \textbf{TATSA YOMEI JOSSELIN }\vspace{0.1cm}  \\ \text{\&} \\ 
+	\textbf{WEMBE KAYO Eltsine Tibaut}}
+%\logo{\includegraphics[width=1cm,height=1cm]{logo_UYI.jpg}}
+\date{\em 27 Janvier - 10 F\'{e}vrier (2023)}
+\institute[UY1 - Département de Mathématiques]{ Département de Mathématiques\\Université de Yaoundé 1}
+\begin{document}
+	\begin{frame}[plain]
+		\titlepage
+	\end{frame}
+	\begin{frame}[plain]{Introduction}
+		\begin{block}{}
+			La plupart des problèmes du monde réel dépendent du temps et dans cet exposé, nous allons combiner des méthodes numériques pour résoudre des équations différentielles dépendant du temps.\\[0.3cm]
+			Nous ferons d'embl\'{e}e une discrétisation spatiale à l'aide de la \textbf{méthode des éléments finis}, puis une discrétisation temporelle à l'aide de la \textbf{méthode des différences finies}. Pour cette dernière discrétisation, différentes méthodes seront présentées.\\[0.3cm]
+			 Comme problèmes modèles, nous nous attarderons sur deux équations classiques de la physique mathématique, à savoir: \textbf{l'équation de la chaleur et l'équation des ondes}.\\[0.3cm]
+			Par ailleurs, nous travaillerons en une et deux dimension spatiale (\textbf{1D  \&  2D}). 
+		\end{block}
+	\end{frame} 
+	\begin{frame}[plain]{Plan de la présentation}
+		\tableofcontents
+	\end{frame}
+	
+	
+	\section[Équation de la chaleur (1D)]{Équation de la chaleur (1D)}
+	\begin{frame}[plain]
+		\begin{center}
+			{\LARGE {\textbf{\color{teal}Équation de la chaleur (1D)}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Problème modèle}
+		\begin{block}{}
+			Considérons le problème de inconnue $u$
+			\begin{gather}\label{eq1}
+				\begin{cases}
+					\frac{\partial u}{\partial t}(x,t)-\frac{\partial^2 u}{\partial x^2}(x,t)=f(x,t), \quad   (x,t) \in I \times J \\
+					u(x,0)=u_0(x), \qquad   x \in I \\
+					u(0,t)=u(L,t)=0, \qquad  t  \in J,  
+				\end{cases}
+			\end{gather}
+			o\`{u}  $ \ \ \ \bullet \ \ I= ]0;L[$ avec $L>0$;\\
+			$\hspace{0.8cm} \bullet \ \ J=]0;T]$ avec $T>0$;\\
+			$\hspace{0.8cm} \bullet \ \ f \in L^2(I \times J)$;\\
+			$\hspace{0.8cm} \bullet \ \ u_0 \in H^1(I)$.\\
+		\end{block}
+	\end{frame}
+	\begin{frame}{Problème variationnelle}
+		\begin{block}{}
+			La formulation variationnelle de \eqref{eq1} conduit au problème\\[-0.7cm]
+			\begin{gather}\label{eq2}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u \text{ tel que } u(\cdot,t) \in V_0  \text{ et} \\
+					\int_{I}\frac{\partial u}{\partial t}(x,t)v(x) \text{d}x+\int_{I}\frac{\partial u}{\partial x}(x,t)v'(x) \text{d}x=\int_{I}f(x,t)v(x) \text{d}x \\
+					\forall v \in V_0,
+				\end{cases}
+			\end{gather}
+			o\`{u}\\[-1.4cm] \begin{gather}\label{eq3}
+				V_0=\{ v: \|v\|_{L^2(I)}+\|v'\|_{L^2(I)} < +\infty, \ v(0)=v(L)=0  \}.
+			\end{gather}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthode des éléments finis $\mathbb{P}_1$}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation spatiale par la}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthode des éléments finis $\mathbb{P}_1$}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Soient $N\in \mathbb{N}^*$ et $0=x_0<x_1<x_2<\cdots <x_N=L$, un maillage de l'intervalle $I$. Posons $I_i=[x_{i};x_{i+1}]$, pour $i=0,\cdots, N-1$ et définissons\\[-0.9cm]
+			\begin{gather}\label{eq4}
+				V_{h,0}= \{ v_h: v_h \in \mathcal{C}^0(\bar{I}): \ v_{h/I_i} \in \mathbb{P}_1, \ \ i=0,\cdots, N-1 
+			\end{gather}\\[-1.3cm]
+			\begin{gather*}
+				v_h(x_0)=v_h(x_{N})=0 \}
+			\end{gather*}
+		\end{block}
+		\begin{block}{}
+			Définissons le problème discret \\[-0.7cm]
+			\begin{gather}\label{eq5}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u_h \text{ tel que } u_h(\cdot,t) \in V_{h,0}  \text{ et} \\ 
+					\int_{I}\frac{\partial u_h}{\partial t}(x,t)v_h(x) \, \text{d}x+\int_{I}\frac{\partial u_h}{\partial x}(x,t)v_h'(x) \text{d}x=\int_{I}f(x,t)v_h(x) \, \text{d}x \\
+					\forall v_h \in V_{h,0}.
+				\end{cases}
+			\end{gather}
+		\end{block}
+		\begin{block}{}
+			Considérons $(\phi_i)_{i=1}^{N-1}$ la base de  $V_{h,0}$ telle que $\phi_i(x_j)=\delta_{ij}$ pour $\ i,j=1,\cdots,N-1$.
+		\end{block}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Ainsi $\forall \ t \in J,\ \exists  (\xi_i(t) )_{i=1}^{N-1}/ \ u(\cdot,t)= \sum \limits_{i=1}^{N-1} \xi_i(t)\phi_i \Rightarrow \xi_i(t)=u_h(x_i,t)$.\\
+			Ce qui nous permet de définir le problème d'inconnue $\xi=(\xi_i)_{i=1}^{N-1}$  \\[-0.3cm]
+			\begin{gather}\label{eq6}
+				\begin{cases}
+					\textbf{M}\dot{\xi}(t)+\textbf{A}\xi(t)=b(t), \quad  t \in J \\
+					\xi(0)=(u_0(x_i))_{i=1}^{N-1},
+				\end{cases}
+			\end{gather}\\[-0.1cm]
+			o\`{u} $\textbf{M}, \! \, \textbf{A} \in$ {\Large $\mathcal{M}\!$}$\!_{N-1}(\mathbb{R}) \ \ $ et  $\ \ \xi(t),\ \dot{\xi}(t), \ b(t) \in$ {\Large $\mathcal{M}\!$}$\!_{N-1\times 1}(\mathbb{R})$\\[-0.7cm] 
+			\begin{gather}
+				\textbf{M}_{ij}=\int_{I}\phi_i\phi_j \,\text{d}x, \ \textbf{A}_{ij}=\int_{I}\phi_i'\phi_j' \,\text{d}x, \ (b(t))_i=\int_{I}f(\cdot,t)\phi_i \,\text{d}x,\label{eq7} \\ 
+				(\xi(t))_i=\xi_i(t) \text{ et }  \dot{\xi}(t)=\frac{\partial \xi}{\partial t}(t) \ \ \text{ i.e } \   (\dot{\xi}(t))_i=\dot{\xi}_i(t)=\frac{\partial \xi_i}{\partial t}(t).\label{eq8}
+			\end{gather}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthodes des différences finies}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation temporelle par les}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthodes des différences finies}}}
+		\end{center}
+	\end{frame}	
+	\begin{frame}{Discrétisation temporelle}			
+		\begin{block}{}
+			Soient $M \in \mathbb{N}^*$ et $ 0=t_0< t_1<t_2<\cdots< t_{M}=T,$ une subdivision de l'intervalle $J$. Posons $\Delta t_n =t_{n+1}-t_{n}$. Du problème \eqref{eq6}, nous définissons le problème
+			\begin{gather}\label{eq9}
+				\begin{cases}
+					\textbf{M}\dot{\xi}(t_n)+\textbf{A}\xi(t_n)=b(t_n), \quad   n=1,\cdots,M \\
+					\xi(t_0)=(u_0(x_i))_{i=1}^{N-1}.
+				\end{cases}
+			\end{gather}
+			Notre but est de trouver \`{a} chaque instant $t_n$, une approximation $\xi_n$ de $\xi(t_n)$, pour $n=1,\cdots,M$.
+		\end{block}	 
+	\end{frame}
+	\begin{frame}{Schémas de Euler}
+		\begin{block}{Formule de Taylor \`{a} l'ordre 1}
+			Si $\xi \in \mathcal{C}^2([0;T])$, pour $t\in [0;T]$ et $\Delta t \in \mathbb{R}$, tel que $t+\Delta t \in [0;T]$, il existe $\theta_{t} \in ]0;T[$ tel que:\\[-0.8cm]
+			\begin{gather}\label{eq10}
+				{\xi}(t+\Delta t) =\xi(t)+\Delta t\dot{\xi}(t)+\frac{(\Delta t)^2}{2} \ddot{\xi}({\theta}_{t}).
+			\end{gather}
+		\end{block}
+		\begin{block}{Euler arri\`{e}re (Euler implicite)}
+			En utilisant \eqref{eq10} on considère l'approximation\\[-0.8cm]
+			\begin{gather}\label{eq11}
+				\dot{\xi}(t_{n}) \approx \frac{\xi_{n}-\xi_{n-1}}{\Delta t_{n-1}}, \quad n=1,\cdots,M.
+			\end{gather}\\[-0.2cm] 
+			Dans \eqref{eq9} on obtient le problème approché:\\[-0.7cm]
+			\begin{align}\label{eq12}
+				(\textbf{M}+\Delta t_{n-1}\textbf{A}) \xi_{n}=\textbf{M}\xi_{n-1}+\Delta t_{n-1} b_{n}, \quad   n=1,\cdots,M,
+			\end{align}\\[-0.1cm]
+			\hspace{3cm}o\`{u} $b_n=b(t_n) \ $ pour $ n=1,\cdots,M$.
+		\end{block}	
+	\end{frame}
+	\begin{frame}{Schémas de Euler}
+		\begin{block}{Euler avant (Euler explicite) }
+			En utilisant \eqref{eq10} on considère l'approximation\\[-0.5cm]
+			\begin{gather}\label{eq13}
+				\dot{\xi}(t_{n-1}) \approx \frac{\xi_{n}-\xi_{n-1}}{\Delta t_{n-1}}, \quad n=1,\cdots,M.
+			\end{gather}
+			Dans \eqref{eq9} on obtient le problème approché:\\[-0.5cm]
+			\begin{align}\label{eq14}
+				\textbf{M}\xi_{n}=(\textbf{M}-\Delta t_{n-1}\textbf{A})\xi_{n-1}+ \Delta t_{n-1}b_{n-1}, \quad   n=1,\cdots,M.
+			\end{align}\\[-0.1cm]
+			Comme précédemment on a:  $b_n=b(t_n) \ $ pour $ n=0,\cdots,M$.
+		\end{block}	
+	\end{frame}
+	\begin{frame}{Schéma de Crank-Nicolson}
+		\begin{block}{}
+			Il s'obtient par l'opération $\frac{1}{2} \times \eqref{eq12} + \frac{1}{2} \times \eqref{eq14}$  
+			\begin{gather}\label{eq15}
+				\left(\textbf{M} + \frac{\Delta t_{n-1}}{2}\textbf{A}\right)\xi_{n} = \left(\textbf{M} - \frac{\Delta t_{n-1}}{2}\textbf{A}\right)\xi_{n-1}+ \frac{\Delta t_{n-1}}{2}(b_{n}+b_{n-1}),
+			\end{gather}\\[-1.2cm]
+			\begin{gather*}
+				n=1,\cdots,M
+			\end{gather*}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Méthode de Runge-Kutta (d'ordre 4)}
+		\begin{block}{}
+			Elle repose sur l'idée assez inintéressante de calculer par récurrence l' approximation $\xi_n$ de $\xi(t_n)$ en utilisant des approximations intermédiaires $\xi_{n_j}$ des $\xi(t_{n_j})$ avec $t_{n_j}=t_{n}+c_j\Delta t$, avec $c_j \in [0;1]$ pour $j=1,2,3,4.$ On obtient le schéma \\[-0.6cm]
+			\begin{align}
+				\textbf{M}\xi_{n}&=\textbf{M}\xi_{n-1}+ \frac{\eta_1+2\eta_2+2\eta_3+\eta_4}{6}\Delta t_{n-1},\ \  n=1, \cdots,M\label{eq16} \\
+				\text{o\`{u} }
+				 \ \eta_1 &=\rho(t_{n-1},\xi_{n-1});\label{eq17} \\
+				\eta_2 &=\rho(t_{n-1}+\frac{1}{2}\Delta t_{n-1},\xi_{n-1}+\frac{1}{2}\eta_1);\label{eq18} \\ 
+				\eta_3 &=\rho(t_{n-1}+\frac{1}{2}\Delta t_{n-1},\xi_{n-1}+\frac{1}{2}\eta_2);\label{eq19} \\
+				\eta_4 &=\rho(t_{n-1}+\Delta t_{n-1},\xi_{n-1}+\frac{1}{2}\eta_3),\label{eq20}
+			\end{align}\\[-0.3cm]
+			avec $\rho (t,\xi)=b(t)-\textbf{A}\xi$.
+		\end{block}
+	\end{frame}
+	\begin{frame}{Cas pratique}
+		\begin{block}{Probl\`{e}me 1}
+			Considérons le problème de solution $u(x,t)=x(10-x)\exp{(t)}$\\[-0.7cm]
+			\begin{gather}\label{eq21}
+				\begin{cases}
+					\frac{\partial u}{\partial t}(x,t)-\frac{\partial^2 u}{\partial x^2}(x,t)=(-x^2+10x+2)\exp(t), \  (x,t)\in ]0;10[\times ]0;1]\\
+					\hspace{0.3cm}u(0,t)=u(10,t)=0, \hspace{1.3cm}  t  \in ]0;1]\\
+					\hspace{0.8cm}u(x,0)=x(10-x), \hspace{.7cm} \ \ \  x \in ]0;10[.  
+				\end{cases}
+			\end{gather}
+		\end{block}
+		\begin{imple}
+			Les fichiers relatifs \`{a} la programmation MATLAB des méthodes présentées ci-dessus ont pour source:
+			\begin{center}
+				$\cdots$\textbf{/chap5/Chaleur\_1D/}.
+			\end{center}		
+		\end{imple}		
+	\end{frame}
+	
+	
+	\section[Équation de la chaleur (2D)]{Équation de la chaleur (2D)}
+	\begin{frame}[plain]
+		\begin{center}
+			{\LARGE {\textbf{\color{teal}Équation de la chaleur (2D)}}}
+		\end{center}
+		Par souci de clarté de notre exposé, en deux dimensions, nous réutiliserons les mêmes notations qu'en une dimension (1D) et nous comptons sur le bon sens du lecteur pour saisir les nuances.
+	\end{frame}
+	\begin{frame}{Problème modèle}
+		\begin{block}{}
+			Considérons le problème de inconnue $u$
+			\begin{gather}\label{eq22}
+				\begin{cases}
+					\dot{u}-\Delta u=f \quad \ \ \text{ dans } \ \Omega \times J \\
+					\hspace{.95cm}u=0\ \quad \ \text{sur }  \ \partial \Omega \times J\\
+					\hspace{.95cm}u=u_0 \quad \text{dans }  \Omega,  \text{ pour }  t=0,  
+				\end{cases}
+			\end{gather}
+			o\`{u} : $ \bullet \ \ \Omega$ est un domaine polygonal de $\mathbb{R}^2$ \`{a} bord régulier;\\
+			$\hspace{0.75cm}  \bullet  \ \ J=]0;T]$ avec $T>0$;\\
+			$\hspace{0.75cm} \bullet \ \ f \in L^2(\Omega \times J)$;\\
+			$\hspace{0.75cm} \bullet \ \, u_0\in H^1(\Omega)$.
+		\end{block}
+	\end{frame}
+	\begin{frame}{Problème variationnelle}
+		\begin{block}{}$\text{ }$\\[-1cm]
+			Soit \begin{gather}\label{eq23}
+				V_0=\{ v: \|v\|_{L^2(\Omega)}+\|\nabla v\|_{(L^2(\Omega))^2} < +\infty, \ v_{|_{\partial \Omega}}=0 \}.
+			\end{gather}
+		\end{block}
+		La formulation variationnelle de \eqref{eq22} conduit au problème
+		\begin{block}{}$\text{ }$\\[-1cm]
+			\begin{gather}\label{eq24}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u \text{ tel que } u(\cdot,t) \in V_0  \text{ et} \\
+					\int_{\Omega}\frac{\partial u}{\partial t}(\cdot,t)v \,\text{d}\Omega+\int_{\Omega} \nabla u(\cdot,t)\cdot \nabla v \,\text{d}\Omega=\int_{\Omega}f(\cdot,t)v\,\text{d}\Omega \\
+					\forall v \in V_0 .
+				\end{cases}
+			\end{gather}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthode des éléments finis $\mathbb{P}_1$}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation spatiale par la}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthode des éléments finis $\mathbb{P}_1$}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		Soient $\mathcal{T}_h$, une triangulation de $\overline{\Omega}$ et
+		$(m_j)_{j=1}^{N_I}$, l'ensemble des sommets des éléments de $\mathcal{T}_h$ qui n'appartiennent pas \`{a} $\partial \Omega$. \\
+		Définissons le problème discret
+		\begin{block}{}$\text{ }$\\[-1cm]
+			\begin{gather}\label{eq25}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u_h \text{ tel que } u_h(\cdot,t) \in V_{h,0}  \text{ et} \\ 
+					\int_{\Omega}\frac{\partial u_h}{\partial t}(\cdot,t)v_h \,\text{d}\Omega+\int_{\Omega}\nabla u_h(\cdot,t)\cdot \nabla v_h\,\text{d}\Omega=\int_{\Omega}f(\cdot,t)v_h \,\text{d}\Omega\\
+					\forall v_h \in V_{h,0},
+				\end{cases}
+			\end{gather}
+			o\`{u}\\[-1cm]
+			\begin{gather}\label{eq26}
+				V_{h,0}= \{ v_h \in \mathcal{C}^0(\overline{\Omega}): \ v_{h/K} \in \mathbb{P}_1, \ \forall K \in \mathcal{T}_h , \ v_{h|_{\partial \Omega}}=0 \}.
+			\end{gather}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Soit $(\phi_i)_{i=1}^{N_I}$ la base de  $V_{h,0}$ telle que $\phi_i(m_j)=\delta_{ij}$ $\ i,j=1,\cdots,N_I$.\\
+			Ainsi $\forall \ t \in J,\ \exists  (\xi_i(t) )_{i=1}^{N_I}/ \ u(\cdot,t)= \sum \limits_{i=1}^{N_I} \xi_i(t)\phi_i \Rightarrow  \xi_i(t)=u(m_i,t) .$\\
+			Ce qui nous permet de définir le problème d'inconnue $\xi=(\xi_i)_{i=1}^{N_I}$\\[-0.6cm]
+			\begin{gather}\label{eq27}
+				\begin{cases}
+					\textbf{M}\dot{\xi}(t)+\textbf{A}\xi(t)=b(t), \quad  t \in J \\
+					\xi(0)=(u_0(m_i))_{i=1}^{N_I},
+				\end{cases}
+			\end{gather}
+			o\`{u} $\textbf{M}, \! \, \textbf{A} \in$ {\Large $\mathcal{M}\!$}$\!_{N_I}(\mathbb{R}) \ \ $ et  $\ \ \xi(t),\ \dot{\xi}(t), \ b(t) \in$ {\Large $\mathcal{M}\!$}$\!_{N_I\times 1}(\mathbb{R})$\\[-0.7cm] 
+			\begin{gather*}
+				\textbf{M}_{ij}=\int_{\Omega}\phi_i\phi_j \,\text{d}\Omega, \ \textbf{A}_{ij}=\int_{\Omega}\nabla\phi_i \cdot \nabla\phi_j \,\text{d}\Omega, \ (b(t))_i=\int_{\Omega}f(\cdot,t)\phi_i \,\text{d}\Omega
+			\end{gather*}\\[-0.7cm]
+			\begin{gather}\label{eq28}
+				(\xi(t))_i=\xi_i(t) \text{ et }  \dot{\xi}(t)=\frac{\partial \xi}{\partial t}(t) \ \ \text{ i.e } \   (\dot{\xi}(t))_i=\dot{\xi}_i(t)=\frac{\partial \xi_i}{\partial t}(t).
+			\end{gather}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthodes des différences finies}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation temporelle par les}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthodes des différences finies}}}
+		\end{center}
+	\end{frame}	
+	\begin{frame}{Discrétisation temporelle}
+		\begin{block}{}
+			Soient $M \in \mathbb{N}^*$ et $ 0=t_0< t_1<t_2<\cdots< t_{M}=T,$ un maillage de l'intervalle $J$. Posons $\Delta t_n =t_{n+1}-t_{n}$. Définissons le problème
+			\begin{gather}\label{eq29}
+				\begin{cases}
+					\textbf{M}\dot{\xi}(t_n)+\textbf{A}\xi(t_n)=b(t_n) \quad  \forall n=1,\cdots,M \\
+					\xi(t_0)=(u_0(m_i))_{i=1}^{N_I}.
+				\end{cases}
+			\end{gather}
+			Notre but est de trouver \`{a} chaque instant $t_n$, une approximation $\xi_n$ de $\xi(t_n)$, pour $n=1,\cdots,M$.
+		\end{block}	 
+	\end{frame}
+	\begin{frame}{Discrétisation temporelle}			
+		Par analogie avec ce qui a été fait en une dimension on a:
+		\begin{block}{Schema d'Euler implicite}
+			\text{ }\\[-0.8cm]
+			\begin{align}\label{eq30}
+				(\textbf{M}+\Delta t_{n-1}\textbf{A}) \xi_{n}=\textbf{M}\xi_{n-1}+\Delta t_{n-1} b_{n}, \quad   n=1,\cdots,M.
+			\end{align}
+		\end{block}
+		\begin{block}{Schema d'Euler explicite}
+			\text{ }\\[-0.8cm]
+			\begin{align}\label{eq31}
+				\textbf{M}\xi_{n}=(\textbf{M}-\Delta t_{n-1}\textbf{A})\xi_{n-1}+ \Delta t_{n-1}b_{n-1}, \quad   n=1,\cdots,M.
+			\end{align}
+		\end{block}
+		\begin{block}{Schema de Crank-Nicolson}
+			\text{ }\\[-0.8cm]
+			\begin{align}\label{eq32}
+				\left(\textbf{M}+\frac{\Delta t_{n-1}}{2}\textbf{A}\right)\xi_{n}=\left(\textbf{M}-\frac{\Delta t_{n-1}}{2}\textbf{A}\right)\xi_{n-1}+ \frac{\Delta t_{n-1}}{2}(b_{n}+b_{n-1}),   
+			\end{align}\\[-1cm]
+			\begin{gather*}
+				n=1,\cdots,M.
+			\end{gather*}
+		\end{block}		
+	\end{frame}
+	\begin{frame}{Cas pratique}
+		\begin{block}{Probl\`{e}me 2}
+			Considérons le problème de solution $u(x,y,t)=xy(x-10)(y-10)\exp{(t)}$\\[-0.7cm]
+			\begin{gather}\label{eq33}
+				\begin{cases}
+					\dot{u}-\Delta u=f \quad \ \ \text{ dans } \ \Omega \times J \\
+					\hspace{.95cm}u=0\ \quad \ \text{sur }  \ \partial \Omega \times J\\
+					\hspace{.95cm}u=u_0 \quad \text{dans }  \Omega,  \text{ pour }  t=0,  
+				\end{cases}
+			\end{gather}\\[-0.3cm]
+			o\`{u} : $\bullet \ \Omega= ]0;10[\times]0;10[;   \ J=]0;1]; \ u_0(x,y)=xy(10-x)(10-y)$;\\
+			$ \bullet \ f(x,y,t)=\left[xy(10-x)(10-y)+2x(10-x)+2y(10-y)\right]\exp(t)$.
+		\end{block}
+		\begin{imple}
+			Les fichiers relatifs \`{a} la programmation MATLAB des méthodes présentées ci-dessus ont pour source:\vspace{-0.3cm}
+			\begin{center}
+				$\cdots$\textbf{/chap5/Chaleur\_2D/}.
+			\end{center}		
+		\end{imple}		
+	\end{frame}
+
+	\section[Équation des ondes (1D)]{Équation des ondes (1D)}
+	\begin{frame}[plain]
+		\begin{center}
+			{\LARGE {\textbf{\color{teal}Équation des ondes (1D)}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Problème modèle}
+		\begin{block}{}
+			Considérons le problème de inconnue $u$
+			\begin{gather}\label{eq34}
+				\begin{cases}
+					\frac{\partial^2 u}{\partial t^2}(x,t)-c^2\frac{\partial^2 u}{\partial x^2}(x,t)=f(x,t), \quad   (x,t) \in I \times J \\
+					u(0,t)=u(L,t)=0, \qquad  t  \in J\\
+					u(x,0)=u_0(x), \qquad   x \in I \\
+					\frac{\partial u}{\partial t}(x,0)=v_0(x), \qquad   x \in I,  
+				\end{cases}
+			\end{gather}
+			o\`{u}:  $\, \bullet \ \ I= ]0;L[$ avec $L>0$;\\
+			$\hspace{0.8cm} \bullet \ \ J=]0;T]$ avec $T>0$;\\
+			$\hspace{0.8cm} \bullet \ \ f \in L^2(I \times J)$;\\
+			$\hspace{0.8cm} \bullet \ \ u_0, \ v_0 \in H^1(I)$;\\
+			$\hspace{0.8cm} \bullet \ \ c \in \mathbb{R}$.\\
+		\end{block}
+	\end{frame}
+	\begin{frame}{Problème variationnelle}
+		\begin{block}{}$\text{ }$\\[-1cm]
+			Soit \begin{gather}\label{eq35}
+				V_0=\{ v: \|v\|_{L^2(I)}+\|v'\|_{L^2(I)} < +\infty, \ v(0)=v(L)=0 \}.
+			\end{gather}
+		\end{block}
+		La formulation variationnelle de \eqref{eq33} conduit au problème
+		\begin{block}{}$\text{ }$\\[-1cm]
+			\begin{gather}\label{eq36}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u \text{ tel que } u(\cdot,t) \in V_0  \text{ et} \\
+					\int_{I}\frac{\partial^2 u}{\partial t^2}(x,t)v(x) \,\text{d}x+c^2\int_{I} \frac{\partial u}{\partial x}(x,t)v'(x) \,\text{d}x=\int_{I}f(x,t)v(x)\,\text{d}x \\
+					\forall v \in V_0 .
+				\end{cases}
+			\end{gather}
+		\end{block}
+	\end{frame}	
+	
+	\subsection{Méthode des éléments finis $\mathbb{P}_1$}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation spatiale par la}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthode des éléments finis $\mathbb{P}_1$}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Soient $N\in \mathbb{N}^*$ et $0=x_0<x_1<x_2<\cdots <x_N=L$, un maillage de l'intervalle $I$. Posons $I_i=[x_{i};x_{i+1}]$, pour $i=0,\cdots, N-1$ et définissons\\[-0.5cm]
+			\begin{gather}\label{eq37}
+				V_{h,0}= \{ v_h: v_h \in \mathcal{C}^0(\overline{I}): \ v_{h/I_i} \in \mathbb{P}_1, \ \ i=0,\cdots, N-1 
+			\end{gather}\\[-1.3cm]
+			\begin{gather*}
+				v_h(x_0)=v_h(x_{N})=0 \}
+			\end{gather*}
+			Définissons le problème discret \\[-0.7cm]
+			\begin{gather}\label{eq38}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u_h \text{ tel que } u_h(\cdot,t) \in 	V_{h,0}  \text{ et} \\ 
+					\int_{I}\frac{\partial^2 u_h}{\partial t^2}(x,t)v_h(x) \, 	\text{d}x+c^2\int_{I}\frac{\partial u_h}{\partial x}(x,t)v_h'(x) \text{d}x=\int_{I}f(x,t)v_h(x) \, \text{d}x \\
+					\forall v_h \in V_{h,0}.
+				\end{cases}
+			\end{gather}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Considérons $(\phi_i)_{i=1}^{N-1}$ la base de  $V_{h,0}$ telle que $\phi_i(x_j)=\delta_{ij}$ pour $\ i,j=1,\cdots,N-1$.
+		\end{block}
+		\begin{block}{}
+			Ainsi $\forall \ t \in J,\ \exists  (\xi_i(t) )_{i=1}^{N-1}/ \ u(x,t)= \sum \limits_{i=1}^{N-1} \xi_i(t)\phi_i(x) \Rightarrow \xi_i(t)=u_h(x_i,t)$.\\
+			Ce qui nous permet de définir le problème d'inconnue $\xi=(\xi_i)_{i=1}^{N-1}$  \\[-0.6cm]
+			\begin{gather}\label{eq39}
+				\begin{cases}
+					\textbf{M}\ddot{\xi}(t)+c^2\textbf{A}\xi(t)=b(t), \quad  t \in J \\
+					\xi(0)=(u_0(x_i))_{i=1}^{N-1} \\
+					\dot{\xi}(0)=(v_0(x_i))_{i=1}^{N-1},
+				\end{cases}
+			\end{gather}
+			o\`{u} $\textbf{M}, \  \textbf{A}, \ \xi(t),\ \dot{\xi}(t), \ b(t)$ sont définis par \eqref{eq7} et \eqref{eq8}. 
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthodes des différences finies}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation temporelle par les}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthodes des différences finies}}}
+		\end{center}
+	\end{frame}	
+	\begin{frame}{Discrétisation temporelle}			
+		\begin{block}{}
+			Soient $N \in \mathbb{N}^*$ et $ 0=t_0< t_1<t_2<\cdots< t_M=T,$ une subdivision de l'intervalle $J$ de pas $\Delta t$. Posons $\Delta t_n=t_{n+1}-t_n$. Du problème \eqref{eq39}, nous définissons le problème
+			\begin{gather}\label{eq40}
+				\begin{cases}
+					\textbf{M}\ddot{\xi}(t_n)+c^2\textbf{A}\xi(t_n)=b(t_n), \quad  n=1,\cdots,M \\
+					\xi(t_0)=(u_0(x_i))_{i=1}^{N-1} \\
+					\dot{\xi}(t_0)=(v_0(x_i))_{i=1}^{N-1},
+				\end{cases}
+			\end{gather}
+			Notre but est de trouver \`{a} chaque instant $t_n$, une approximation $\xi_n$ de $\xi(t_n)$ pour $n=1,\cdots,M$.
+		\end{block}	 
+	\end{frame}
+	\begin{frame}{Schéma centré \`{a} $3$ points}
+		\begin{block}{}
+			En utilisant les formules de Taylor d'ordre $2$ et $1$, on a les approximations  \text{ }\\[-0.8cm]
+			\begin{align}
+				\ddot{\xi}(t_{n}) &\approx \frac{\xi_{n-1}-2\xi_{n}+\xi_{n+1}}{\Delta t^2},  \quad n=1,\cdots,M-1.\label{eq41} \\
+				\dot{\xi}(t_{0}) &\approx \frac{\xi_{1}-\xi_{0}}{\Delta t}.\label{eq42}
+			\end{align}\\[-0.2cm] 
+			Dans \eqref{eq40}, on obtient le problème approché:\\[-0.7cm]
+			\begin{align}\label{eq43}
+				\begin{cases}
+					\forall n=1,\cdots,M-1 \\
+					\textbf{M}\xi_{n+1}=(2\textbf{M}-c^2\Delta t^2\textbf{A})\xi_{n} -\textbf{M}\xi_{n-1}+\Delta t^2b_{n}\\
+					\xi_{1}=\xi_{0}+\Delta t (v_0(x_i))_{i=1}^{N-1}\\
+					\xi_{0}=(u_0(x_i))_{i=1}^{N-1},
+				\end{cases}
+			\end{align}\\[-0.3cm]
+			avec $\Delta t_n=\Delta t$ pour $n=0,\cdots,M-1$ o\`{u} $b_n=b(t_n), \text{pour } \ \ n=1,\cdots,M$.
+		\end{block}	
+	\end{frame}
+	\begin{frame}{Schéma de Euler implicite}
+		Introduisons $ \eta= \dot{\xi}$, le problème \eqref{eq40} devient:	\begin{block}{}
+			\text{ }\\[-0.8cm]
+			\begin{align}\label{eq44} 
+				\begin{cases}
+					\forall n=1,\cdots,M\\
+					\textbf{M}\dot{\xi}(t_n)=\textbf{M}\eta(t_n) \\
+					\textbf{M}\dot{\eta}(t_n)+c^2\textbf{A}\xi(t_n)=b(t_n) \\
+					\xi(t_0)=(u_0(x_i))_{i=1}^{N-1}; \ \eta(t_0)=(v_0(x_i))_{i=1}^{N-1}.
+				\end{cases}
+			\end{align}
+			En utilisant:\\[-1.4cm]
+			\begin{gather*}
+				\hspace{1cm}\dot{\xi}(t_n) \approx \frac{\xi_n-\xi_{n-1}}{\Delta t_{n-1}} \text{ et } \dot{\eta}(t_n) \approx \frac{\eta_n-\eta_{n-1}}{\Delta t_{n-1}},
+			\end{gather*}\\[-0.3cm]
+			on obtient le système matriciel:\\[-0.5cm]
+			\begin{align}\label{eq45}
+				\begin{bmatrix}
+					\textbf{M} & -\Delta t_{n-1}\textbf{M}  \\ 
+					c^2 \Delta t_{n-1}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} & 0  \\ 
+					0 & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}  +
+				\begin{bmatrix}
+					0 \\
+					\Delta t_{n-1} b_n
+				\end{bmatrix}
+			\end{align}
+		\end{block}	
+	\end{frame}
+	\begin{frame}{Schéma de Euler explicite}
+		Introduisons $ \eta= \dot{\xi}$, le problème \eqref{eq40} devient:	
+		\begin{block}{}
+			\text{ }\\[-1cm]
+			\begin{align}\label{eq46} 
+				\begin{cases}
+					\forall n=2,\cdots,M+1 \\
+					\textbf{M}\dot{\xi}(t_{n-1})=\textbf{M}\eta(t_{n-1})\\
+					\textbf{M}\dot{\eta}(t_{n-1})+c^2\textbf{A}\xi(t_{n-1})=b(t_{n-1}) \\
+					\xi(t_0)=(u_0(x_i))_{i=1}^{N-1}; \ \eta(t_0)=(v_0(x_i))_{i=1}^{N-1}.
+				\end{cases}
+			\end{align}
+			En utilisant:\\[-1.4cm]
+			\begin{gather*}
+				\hspace{1cm}\dot{\xi}(t_{n-1}) \approx \frac{\xi_n-\xi_{n-1}}{\Delta t_{n-1}} \text{ et } \dot{\eta}(t_{n-1}) \approx \frac{\eta_n-\eta_{n-1}}{\Delta t_{n-1}},
+			\end{gather*}
+			on obtient le système matriciel:\\[-0.5cm]
+			\begin{align}\label{eq47}
+				\begin{bmatrix}
+					\textbf{M} &0  \\ 
+					0 & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} & \Delta t_{n-1}\textbf{M}  \\ 
+					-c^2 \Delta t_{n-1}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}  +
+				\begin{bmatrix}
+					0 \\
+					\Delta t_{n-1} b_{n-1}
+				\end{bmatrix}
+			\end{align}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Schéma de Crank-Nicolson}
+		\begin{block}{}
+			Il s'obtient par l'opération $\frac{1}{2} \times \eqref{eq45} + \frac{1}{2} \times \eqref{eq47}$
+			\begin{align}\label{eq48}
+				\begin{bmatrix}
+					\textbf{M} & -\frac{\Delta t_{n-1}}{2}\textbf{M}  \\ 
+					\frac{c^2 \Delta t_{n-1}}{2}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} &\frac{\Delta t_{n-1}}{2}\textbf{M}  \\ 
+					-\frac{c^2 \Delta t_{n-1}}{2}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}+ 
+			\end{align}\\[-0.5cm]
+			\begin{gather*}
+				\hspace{6cm}
+				\begin{bmatrix}
+					0 \\
+					\frac{\Delta t_{n-1}}{2}(b_{n-1}+b_n)
+				\end{bmatrix}
+			\end{gather*}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Cas pratique}
+		\begin{block}{Probl\`{e}me 3}
+			Considérons le problème de solution $u(x,t)=x(x-10)\sin(2\pi t)$\\[-0.7cm]
+			\begin{gather}
+				\begin{cases}\label{eq49}
+					\frac{\partial^2 u}{\partial t^2}(x,t)-\frac{\partial^2 u}{\partial x^2}(x,t)=f(x,t), \hspace{1.2cm} (x,t)\in ]0;10[\times ]0;1]\\
+					\hspace{0.4cm}u(0,t)=u(10,t)=0, \qquad \quad \ \qquad t  \in ]0;1]\\
+					\hspace{2cm} u(x,0)=0, \hspace{1.8cm}   \  x \in ]0;10[\\
+					\hspace{1.8cm}\frac{\partial u}{\partial t}(x,0)=2\pi x(x-10), \hspace{0.1cm}  x  \in ]0;10[,
+				\end{cases}
+			\end{gather}\\[-0.7cm]
+			avec\\[-1cm]
+			\begin{gather}\label{eq50}
+				f(x,t)=-2[2\pi^2x(x-10)+1]\sin(2\pi t).
+			\end{gather}
+		\end{block}
+		\begin{imple}
+			Les fichiers relatifs \`{a} la programmation MATLAB des méthodes présentées ci-dessus ont pour source:
+			\vspace{-0.3cm}
+			\begin{center}
+				$\cdots$\textbf{/chap5/Onde\_1D/}.
+			\end{center}		
+		\end{imple}		
+	\end{frame}
+	
+	
+	\section[Équation des ondes (2D)]{Équation des ondes (2D)}
+	\begin{frame}[plain]
+		\begin{center}
+			{\LARGE {\textbf{\color{teal}Équation des ondes (2D)}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Problème modèle}
+		\begin{block}{}
+			$\text{ }$\\[-0.8cm]
+			\begin{gather}\label{eq51}
+				\begin{cases}
+					\ddot{u}-c^2\Delta u = f \hspace{0.55cm} \text{dans } \ \Omega \times J \\
+					\hspace{1.25cm}u=0 \hspace{0.5cm} \text{sur } \ \partial\Omega \times J \\
+					\hspace{1.25cm}u=u_0 \quad \text{dans } \Omega, \text{ pour } t=0 \\
+					\hspace{1.25cm}\dot{u}=v_0 \quad \text{dans } \Omega, \text{ pour } t=0 \\
+				\end{cases}
+			\end{gather}
+			o\`{u} : $ \bullet \ \ \Omega$ est un domaine polygonal de $\mathbb{R}^2$ \`{a} bord régulier;\\
+			$\hspace{0.75cm}  \bullet  \ \ J=]0;T]$ avec $T>0$;\\
+			$\hspace{0.75cm} \bullet \ \ f \in L^2(\Omega \times J)$;\\
+			$\hspace{0.75cm} \bullet \ \ u_0, \ v_0  \in H^1(\Omega)$;\\
+			$\hspace{0.8cm} \bullet \ \ c \in \mathbb{R}$.\\
+		\end{block}
+		
+	\end{frame}
+	\begin{frame}{Problème variationnelle}
+		\begin{block}{}$\text{ }$\\[-1cm]
+			Soit \begin{gather}\label{eq52}
+				V_0=\{ v: \|v\|_{L^2(\Omega)}+\|\nabla v\|_{(L^2(\Omega))^2} < +\infty, \ v_{|_{\partial \Omega}}=0 \}.
+			\end{gather}
+		\end{block}
+		La formulation variationnelle de \eqref{eq51} conduit au problème
+		\begin{block}{}$\text{ }$\\[-1cm]
+			\begin{gather}\label{eq53}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u \text{ tel que } u(\cdot,t) \in V_0  \text{ et} \\
+					\int_{\Omega}\frac{\partial^2 u}{\partial t^2}(\cdot,t)v \,\text{d}\Omega+c^2\int_{\Omega} \nabla u(\cdot,t)\cdot \nabla v \,\text{d}\Omega=\int_{\Omega}f(\cdot,t)v\,\text{d}\Omega \\
+					\forall v \in V_0 .
+				\end{cases}
+			\end{gather}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthode des éléments finis $\mathbb{P}_1$}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation spatiale par la}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthode des éléments finis $\mathbb{P}_1$}}}
+		\end{center}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		Soient $\mathcal{T}_h$, une triangulation de $\overline{\Omega}$ et
+		$(m_j)_{j=1}^{N_I}$, l'ensemble des sommets des éléments de $\mathcal{T}_h$ qui n'appartiennent pas \`{a} $\partial \Omega$. \\
+		Considérons l'espace 
+		\begin{block}{}
+			\text{ }\\[-1cm]
+			\begin{gather}\label{eq54}
+				V_{h,0}= \{ v_h \in \mathcal{C}^0(\overline{\Omega}): \ v_{h/K} \in \mathbb{P}_1, \ \forall K \in \mathcal{T}_h , \ v_{h|_{\partial \Omega}}=0 \},
+			\end{gather}
+		\end{block}
+		et définissons le problème
+		\begin{block}{}$\text{ }$\\[-1cm]
+			\begin{gather}\label{eq55}
+				\begin{cases}
+					\forall t \in J, \text{ trouver } u_h \text{ tel que } u_h(\cdot,t) \in V_{h,0}  \text{ et} \\ 
+					\int_{\Omega}\frac{\partial^2 u_h}{\partial t^2}(\cdot,t)v_h \,\text{d}\Omega+c^2\int_{\Omega}\nabla u_h(\cdot,t)\cdot \nabla v_h\,\text{d}\Omega=\int_{\Omega}f(\cdot,t)v_h \,\text{d}\Omega \\
+					\forall v_h \in V_{h,0}.
+				\end{cases}
+			\end{gather}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Discrétisation spatiale}
+		\begin{block}{}
+			Soit $(\phi_i)_{i=1}^{N_I}$ la base de  $V_{h,0}$ telle que $\phi_i(m_j)=\delta_{ij}$ $\ i,j=1,\cdots,N_I$.\\
+			Ainsi $\forall \ t \in J,\ \exists  (\xi_i(t) )_{i=1}^{N_I}/ \ u(\cdot,t)= \sum \limits_{i=1}^{N_I} \xi_i(t)\phi_i.$\\
+			Ce qui nous permet de définir le problème d'inconnue $\xi=(\xi_i)_{i=1}^{N_I}$\\[-0.6cm]
+			\begin{gather}\label{eq56}
+				\begin{cases}
+					\textbf{M}\ddot{\xi}(t)+c^2\textbf{A}\xi(t)=b(t) \quad  \forall t \in J \\
+					\xi(0)=(u_0(m_i))_{i=1}^{N_I} \\
+					\dot{\xi}(0)=(v_0(m_i))_{i=1}^{N_I},
+				\end{cases}
+			\end{gather}
+			o\`{u} les matrices \\[-0.9cm]
+			\begin{gather*}
+				\xi(t),\ \textbf{M}, \ \textbf{A}, \ b(t) \ \text{sont définies par } \eqref{eq28} \text{ et } \ddot{\xi}(t)  = \frac{\partial^2 \xi}{\partial t^2}(t).
+			\end{gather*}
+		\end{block}
+	\end{frame}
+	
+	\subsection{Méthodes des différences finies}
+	\begin{frame}[plain]
+		\begin{center}
+			{\Large {\textbf{\color{teal} Discrétisation temporelle par les}}}\\[0.5cm]
+			
+			{\Large {\textbf{\color{teal}  méthodes des différences finies}}}
+		\end{center}
+	\end{frame}	
+	\begin{frame}{Discrétisation temporelle}			
+		\begin{block}{}
+			Soient $M \in \mathbb{N}^*$ et $ 0=t_0< t_1<t_2<\cdots< t_M=T,$ une subdivision de l'intervalle $J$. Posons $\Delta t_{n}=t_{n+1}-t_n$ pour $ n=0,\cdots,M-1$. Du problème \eqref{eq56}, nous définissons le problème
+			\begin{gather}\label{eq57}
+				\begin{cases}
+					\textbf{M}\ddot{\xi}(t_n)+c^2\textbf{A}\xi(t_n)=b(t_n) \quad  \forall n=1,\cdots,M \\
+					\xi(0)=(u_0(m_i))_{i=1}^{N_I} \\
+					\dot{\xi}(0)=(v_0(m_i))_{i=1}^{N_I}.
+				\end{cases}
+			\end{gather}
+			Notre but est de trouver \`{a} chaque instant $t_n$, une approximation $\xi_n$ de $\xi(t_n)$ pour $n=1,\cdots,M$.
+		\end{block}	 
+		
+	\end{frame}
+	\begin{frame}{Discrétisation temporelle}			
+		Par analogie avec ce qui a été fait en une dimension on a:
+		\begin{block}{Schéma centr\'{e} \`{a} 3 points}
+			\text{ }\\[-0.8cm]
+				\begin{align*}
+					\begin{cases}
+						\forall n=1,\cdots,M-1 \\
+						\textbf{M}\xi_{n+1}=(2\textbf{M}-c^2\Delta t^2\textbf{A})\xi_{n} -\textbf{M}\xi_{n-1}+\Delta t^2b_{n}\\
+						\xi_{1}=\xi_{0}+\Delta t (v_0(x_i))_{i=1}^{N_I}\\
+						\xi_{0}=(u_0(x_i))_{i=1}^{N_I},
+					\end{cases}
+				\end{align*}
+			Avec un pas de temps $\Delta t_n=\Delta t$ pour $ n=0,\cdots,M-1$.
+		\end{block}
+		\begin{block}{Schéma d'Euler implicite}
+			\text{ }\\[-0.8cm]
+			\begin{align*}
+				\begin{bmatrix}
+					\textbf{M} & -\Delta t_{n-1}\textbf{M}  \\ 
+					c^2 \Delta t_{n-1}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} & 0  \\ 
+					0 & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}  +
+				\begin{bmatrix}
+					0 \\
+					\Delta t_{n-1} b_n
+				\end{bmatrix}.
+			\end{align*}
+		\end{block}
+	\end{frame}
+	\begin{frame}{Discrétisation temporelle}
+		\begin{block}{Schéma d'Euler explicite}
+			\text{ }\\[-0.8cm]
+			\begin{align*}
+				\begin{bmatrix}
+					\textbf{M} &0  \\ 
+					0 & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} & \Delta t_{n-1}\textbf{M}  \\ 
+					-c^2 \Delta t_{n-1}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}  +
+				\begin{bmatrix}
+					0 \\
+					\Delta t_{n-1} b_{n-1}
+				\end{bmatrix}.
+			\end{align*}
+		\end{block}
+		\begin{block}{Schéma de Crank-Nicolson}
+			\text{ }\\[-0.8cm]
+			\begin{align*}
+				\begin{bmatrix}
+					\textbf{M} & -\frac{\Delta t_{n-1}}{2}\textbf{M}  \\ 
+					\frac{c^2 \Delta t_{n-1}}{2}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_n  \\
+					\eta_{n}
+				\end{bmatrix} =
+				\begin{bmatrix}
+					\textbf{M} &\frac{\Delta t_{n-1}}{2}\textbf{M}  \\ 
+					-\frac{c^2 \Delta t_{n-1}}{2}\textbf{A} & \textbf{M}
+				\end{bmatrix}
+				\begin{bmatrix}
+					\xi_{n-1}  \\
+					\eta_{n-1}
+				\end{bmatrix}  + \\
+				\begin{bmatrix}
+					0 \\
+					\frac{\Delta t_{n-1}}{2}(b_{n-1}+b_n)
+				\end{bmatrix}.
+			\end{align*}
+		\end{block}			
+	\end{frame}
+	\begin{frame}{Cas pratique}
+		\begin{block}{Probl\`{e}me 4}
+			Considérons le problème de solution {\small $u=xy(x-10)(y-10)\sin(2\pi t)$}\\[-0.7cm]
+			\begin{gather}\label{eq58}
+				\begin{cases}
+					\hspace{.38cm}\ddot{u}-\Delta u=f \quad \ \ \text{ dans } \ \Omega \times J \\
+					\hspace{1.33cm}u=0\ \quad \ \text{sur }  \ \partial \Omega \times J\\
+					u=u_0; \ \dot{u}=v_0 \quad \text{dans }  \Omega,  \text{ pour }  t=0,
+				\end{cases}
+			\end{gather}\\[-0.25cm]
+			o\`{u} : $\bullet \ \Omega= ]0;10[\times]0;10[;   \ J=]0;1]$;\\
+			 $\bullet \  u_0(x,y)=0; \  v_0(x,y)=2\pi xy(10-x)(10-y)$;\\
+			$ \bullet \ f=2\left[x(10-x)+y(10-y)-2\pi^2xy(10-x)(10-y)\right]\sin(2\pi t)$.
+		\end{block}
+		\begin{imple}
+			Les fichiers relatifs \`{a} la programmation MATLAB des méthodes présentées ci-dessus ont pour source:\vspace{-0.3cm}
+			\begin{center}
+				$\cdots$\textbf{/chap5/Onde\_2D/}.
+			\end{center}		
+		\end{imple}		
+	\end{frame}
+	
+	\begin{frame}
+		\frametitle{\hspace{5cm}\Large{FIN !!!}}	
+		\begin{center}
+			{\Huge \calligra{\textbf{\color{teal}Merci pour votre attention}}}
+		\end{center}
+	\end{frame}
+\end{document}	
+	
